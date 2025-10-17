@@ -1,0 +1,8 @@
+<h1>The Jobs EJS Application</h1>
+<hr />
+
+<% if (errors && errors.length) { %> <% errors.forEach((err) => { %>
+<div class="alert alert-danger"><%= err %></div>
+<% }) %> <% } %> <% if (info && info.length) { %> <% info.forEach((msg) => { %>
+<div class="alert alert-info"><%= msg %></div>
+<% }) %> <% } %>
