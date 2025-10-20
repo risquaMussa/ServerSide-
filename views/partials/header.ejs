@@ -1,4 +1,12 @@
 <h1>The Jobs EJS Application</h1>
+
+<% if (user) { %>
+<p>User <strong><%= user.name %></strong> is logged on.</p>
+<form method="POST" action="/sessions/logoff" style="display: inline">
+  <button class="btn btn-sm btn-outline-danger">Logoff</button>
+</form>
+<% } %>
+
 <hr />
 
 <% if (errors && errors.length) { %> <% errors.forEach((err) => { %>
@@ -6,3 +14,4 @@
 <% }) %> <% } %> <% if (info && info.length) { %> <% info.forEach((msg) => { %>
 <div class="alert alert-info"><%= msg %></div>
 <% }) %> <% } %>
+<hr />

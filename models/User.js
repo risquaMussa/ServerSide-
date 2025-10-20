@@ -1,7 +1,5 @@
-import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import uniqueValidator from "mongoose-unique-validator";
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 
 const UserSchema = new mongoose.Schema({
   name: {
@@ -26,27 +24,16 @@ const UserSchema = new mongoose.Schema({
   },
 });
 
-UserSchema.plugin(uniqueValidator);
-// hash password before save (only when modified)
-UserSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+// Hash password before saving
+UserSchema.pre("save", async function () {
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
-UserSchema.methods.getName = function () {
-  return this.name;
-};
-UserSchema.methods.createJWT = function () {
-  return jwt.sign(
-    { userId: this._id, name: this.name }, // or this.getName()
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_LIFETIME || "30d" }
-  );
-};
+// Compare passwords (for login)
 UserSchema.methods.comparePassword = async function (candidatePassword) {
-  const isMatch = await bcrypt.compare(candidatePassword, this.password);
-  return isMatch;
+  return await bcrypt.compare(candidatePassword, this.password);
 };
-export default mongoose.model("User", UserSchema);
+
+// Export model correctly
+module.exports = mongoose.model("User", UserSchema);
