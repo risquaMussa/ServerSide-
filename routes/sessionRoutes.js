@@ -10,6 +10,7 @@ const {
 } = require("../controllers/sessionController");
 
 router.route("/register").get(registerShow).post(registerDo);
+router;
 router
   .route("/logon")
   .get(logonShow)
@@ -18,10 +19,7 @@ router
       successRedirect: "/",
       failureRedirect: "/sessions/logon",
       failureFlash: true,
-    }),
-    (req, res) => {
-      res.send("Not yet implemented.");
-    }
+    })
   );
 router.route("/logoff").post(logoff);
 

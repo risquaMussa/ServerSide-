@@ -5,18 +5,17 @@ const parseVErr = require("../utils/parseValidationErr");
 const registerShow = (req, res) => res.render("register");
 
 const registerDo = async (req, res, next) => {
-  if (req.body.password !== req.body.password1) {
+  const { name, email, password, password1 } = req.body;
+
+  if (password !== password1) {
     req.flash("error", "Passwords do not match.");
     return res.render("register", { errors: req.flash("error") });
   }
 
   try {
-    await User.create(req.body);
-    //res.redirect("/");
-    res.status(201).json({
-      message: "User registered successfully",
-      user: { email: req.body.email },
-    });
+    await User.create({ name, email, password });
+    req.flash("info", "Registration successful! Please log in.");
+    res.redirect("/");
   } catch (e) {
     if (e.constructor.name === "ValidationError") parseVErr(e, req);
     else if (e.name === "MongoServerError" && e.code === 11000)
