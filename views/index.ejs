@@ -1,0 +1,20 @@
+<h1>The Jobs EJS Application</h1>
+<a href="/jobs">Manage Job Listings</a>
+
+<% if (user) { %>
+<p>User <%= user.name %> is logged on.</p>
+<form method="POST" action="/sessions/logoff">
+  <button>Logoff</button>
+</form>
+<% } else { %>
+<p>
+  <a href="/sessions/logon">Click this link to logon</a> or
+  <a href="/sessions/register">Register</a>
+</p>
+<% } %> <% if (errors) { errors.forEach((err) => { %>
+<div>Error: <%= err %></div>
+<% }) } %> <% if (info) { info.forEach((msg) => { %>
+<div>Info: <%= msg %></div>
+<% }) } %>
+
+<hr />
