@@ -1,5 +1,13 @@
 <%- include("partials/head.ejs") %> <%- include("partials/header.ejs") %>
 
+<p>Enter your name</p>
+
+<% if (errors && errors.length) { %> <% errors.forEach(err => { %>
+<div style="color: red"><%= err %></div>
+<% }) %> <% } %> <% if (info && info.length) { %> <% info.forEach(msg => { %>
+<div style="color: green"><%= msg %></div>
+<% }) %> <% } %>
+
 <form method="POST" action="/sessions/register">
   <div>
     <label>Name:</label>

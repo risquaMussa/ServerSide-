@@ -2,7 +2,13 @@ const User = require("../models/User");
 
 const parseVErr = require("../utils/parseValidationErr");
 
-const registerShow = (req, res) => res.render("register");
+const registerShow = (req, res) => {
+  res.render("register", {
+    _csrf: req.csrfToken(),
+    errors: req.flash("error"),
+    info: req.flash("info"),
+  });
+};
 
 const registerDo = async (req, res, next) => {
   const { name, email, password, password1 } = req.body;

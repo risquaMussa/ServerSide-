@@ -35,10 +35,14 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 // View engine
 app.set("view engine", "ejs");
+let mongoURL = process.env.MONGO_URI;
+if (process.env.NODE_ENV === "test") {
+  mongoURL = process.env.MONGO_URI_TEST;
+}
 
 // MongoDB session store
 const store = new MongoDBStore({
-  uri: process.env.MONGO_URI,
+  uri: mongoURL,
   collection: "mySessions",
 });
 store.on("error", (error) => {
@@ -76,7 +80,15 @@ app.use(storeLocals);
 // CSRF protection
 app.use(cookieParser());
 if (process.env.NODE_ENV !== "development_api") {
-  app.use(csrf({ cookie: true }));
+  app.use(
+    csrf({
+      cookie: {
+        key: "XSRF-TOKEN",
+        httpOnly: false,
+        sameSite: "strict",
+      },
+    })
+  );
 }
 
 //make CSRF token available in templates
@@ -90,6 +102,12 @@ app.get("/", (req, res) => res.render("index"));
 app.use("/sessions", sessionRoutes);
 app.use("/jobs", auth, jobs);
 app.use("/secretWord", auth, secretWordRouter);
+
+app.get("/multiply", (req, res) => {
+  let result = req.query.first * req.query.second;
+  if (isNaN(result)) result = "NaN";
+  res.json({ result });
+});
 
 // 404 handler
 app.use((req, res) => {
@@ -106,7 +124,7 @@ app.use((err, req, res, next) => {
 const port = process.env.PORT || 3000;
 const start = async () => {
   try {
-    await require("./db/connect")(process.env.MONGO_URI);
+    await require("./db/connect")(mongoURL);
     app.listen(port, () => console.log(`Server listening on port ${port}...`));
   } catch (error) {
     console.error("Failed to start server:", error);
@@ -114,3 +132,7 @@ const start = async () => {
 };
 
 start();
+
+module.exports = {
+  app,
+};
